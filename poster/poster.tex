@@ -1,0 +1,233 @@
+% A1 portrait poster. Compile with LuaLaTeX from this directory (see README.md).
+% beamerposter.sty is included locally because it is not installed system-wide.
+\documentclass[final]{beamer}
+\usepackage[size=a1,orientation=portrait,scale=1.0]{beamerposter}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\setmainfont{Open Sans}[BoldFont={Open Sans Bold},ItalicFont={Open Sans Italic},BoldItalicFont={Open Sans Bold Italic}]
+\setsansfont{Open Sans}[BoldFont={Open Sans Bold},ItalicFont={Open Sans Italic},BoldItalicFont={Open Sans Bold Italic}]
+
+% ---------------------------------------------------------------- colours
+% Sampled from the MVA logo (indigo -> plum -> magenta) and the ENS wordmark (teal).
+\definecolor{mvaindigo}{HTML}{241C6B}
+\definecolor{mvaviolet}{HTML}{4A2A86}
+\definecolor{mvaplum}{HTML}{7A2A6E}
+\definecolor{mvamagenta}{HTML}{A8336F}
+\definecolor{enst}{HTML}{00737A}
+\definecolor{ink}{HTML}{1B1D33}
+\definecolor{muted}{HTML}{5A5D72}
+\definecolor{line}{HTML}{DCD8E6}
+\definecolor{panel}{HTML}{F6F4FA}
+\definecolor{beyondbg}{HTML}{FBF3F8}
+\definecolor{beyondline}{HTML}{D9A9C6}
+
+% ---------------------------------------------------------------- page setup
+\newlength{\mgn}\setlength{\mgn}{22mm}
+\newlength{\headh}\setlength{\headh}{110mm}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{headline}{}
+\setbeamersize{text margin left=0mm,text margin right=0mm}
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \shade[left color=mvaindigo,right color=mvaplum]
+      (current page.north west) rectangle ([xshift=-0.45\paperwidth,yshift=-\headh]current page.north east);
+    \shade[left color=mvaplum,right color=mvamagenta]
+      ([xshift=-0.45\paperwidth]current page.north east) rectangle ([yshift=-\headh]current page.north east);
+    \fill[enst] ([yshift=-\headh]current page.north west) rectangle ([yshift=-\headh-2.2mm]current page.north east);
+  \end{tikzpicture}}
+\hypersetup{colorlinks=true,urlcolor=enst}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------------------------------------------------------------- building blocks
+\newcommand{\bodytype}{\color{ink}\fontsize{20}{28}\selectfont\raggedright}
+\newcommand{\gap}{\par\vspace{3.5mm}}
+\newcommand{\itm}[1]{\hangindent=7mm\hangafter=1\makebox[7mm][l]{\textcolor{mvamagenta}{\textbullet}}#1\par\vspace{2mm}}
+
+% Numbered section title with an MVA-gradient badge.
+\newcommand{\sect}[2]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \shade[left color=mvaindigo,right color=mvamagenta] (0,0) circle (7mm);
+    \node[text=white,font=\bfseries\fontsize{21}{21}\selectfont] at (0,0) {#1};
+    \node[anchor=west,inner sep=0,text=mvaindigo,font=\bfseries\fontsize{30}{34}\selectfont] (t) at (11mm,0) {#2};
+  \end{tikzpicture}\par\vspace{5mm}}
+
+% Light rounded card: \card{width}{height}{content}
+\newcommand{\card}[3]{%
+  \begin{tikzpicture}
+    \node[fill=panel,draw=line,line width=0.6mm,rounded corners=5mm,inner sep=5mm,anchor=north west]
+      {\begin{minipage}[c][#2]{\dimexpr#1-11.2mm\relax}\centering #3\end{minipage}};
+  \end{tikzpicture}}
+
+\newcommand{\figcaption}[1]{\par\vspace{3mm}{\color{muted}\fontsize{15.5}{21}\selectfont\raggedright #1\par}}
+
+% Key-number card: \stat[colour]{number}{caption}
+\newcommand{\stat}[3][mvaindigo]{%
+  \begin{tikzpicture}
+    \node[fill=white,draw=line,line width=0.6mm,rounded corners=5mm,inner sep=0pt,anchor=north west,
+          minimum width=128mm,minimum height=36mm] (s) {};
+    \fill[#1] ([xshift=0.3mm,yshift=-6mm]s.north west) rectangle ([xshift=2.6mm,yshift=6mm]s.south west);
+    \node[anchor=north west,inner sep=0] at ([xshift=9mm,yshift=-5mm]s.north west)
+      {\begin{minipage}{112mm}\raggedright
+        {\color{#1}\bfseries\fontsize{36}{40}\selectfont #2}\par\vspace{1.5mm}
+        {\color{muted}\fontsize{15.5}{20}\selectfont #3}\end{minipage}};
+  \end{tikzpicture}}
+
+% Dashed placeholder for the user's own results.
+\newcommand{\placeholder}[1]{%
+  \begin{tikzpicture}
+    \node[draw=beyondline,dashed,line width=0.6mm,rounded corners=4mm,fill=white,
+          minimum width=#1,minimum height=40mm,text=mvamagenta,font=\bfseries\fontsize{16}{20}\selectfont]
+      {[YOUR FIGURE / RESULT]};
+  \end{tikzpicture}}
+
+\newcommand{\subcard}[2]{%
+  \begin{tikzpicture}
+    \node[fill=white,draw=line,line width=0.6mm,rounded corners=5mm,inner sep=6mm,anchor=north west]
+      {\begin{minipage}[t][78mm][t]{157mm}\raggedright
+        {\color{mvaplum}\bfseries\fontsize{19}{25}\selectfont #1}\par\vspace{3mm}
+        {\color{ink}\fontsize{16.5}{23}\selectfont #2}\par\vfill
+        \centering\placeholder{157mm}
+      \end{minipage}};
+  \end{tikzpicture}}
+
+\begin{document}
+\begin{frame}[t,plain]
+\vspace*{-4mm}%
+% ================================================================ HEADER
+\begin{tikzpicture}[remember picture,overlay]
+  % title block
+  \node[anchor=north west,inner sep=0] at ([xshift=\mgn,yshift=-17mm]current page.north west)
+    {\begin{minipage}{370mm}\raggedright
+      {\color{white}\bfseries\fontsize{54}{64}\selectfont Diffusion Policy: Visuomotor Policy\\Learning via Action Diffusion}\par\vspace{6mm}
+      {\color{white!82!mvaviolet}\fontsize{17}{23}\selectfont
+        C.~Chi, Z.~Xu, S.~Feng, E.~Cousineau, Y.~Du, B.~Burchfiel, R.~Tedrake, S.~Song\\
+        Columbia \textbullet\ Toyota Research Institute \textbullet\ MIT \quad\textbar\quad RSS 2023 \textbullet\ arXiv:2303.04137}\par\vspace{6mm}
+      {\color{white}\bfseries\fontsize{21}{27}\selectfont
+        Generate robot actions like images: start from noise, denoise conditioned on what the robot sees.}
+    \end{minipage}};
+  % MVA / ENS banner on a white card + presenter
+  \node[anchor=north east,fill=white,rounded corners=5mm,inner xsep=5mm,inner ysep=3mm] (logo)
+    at ([xshift=-\mgn,yshift=-17mm]current page.north east)
+    {\includegraphics[width=138mm]{figures/baniere_mva.jpeg}};
+  \node[anchor=north east,inner sep=0,align=right] at ([yshift=-9mm]logo.south east)
+    {{\color{white}\bfseries\fontsize{26}{32}\selectfont Arthur Evain \textbullet\ Yanic Rothlingshofer}\\[2mm]
+     {\color{white!85!mvaviolet}\fontsize{17}{23}\selectfont Master MVA \textbullet\ ENS Paris-Saclay}};
+\end{tikzpicture}%
+\vspace*{\headh}\vspace{11mm}
+
+\hspace*{\mgn}\begin{minipage}[t]{\dimexpr\paperwidth-2\mgn\relax}
+% ================================================================ KEY NUMBERS
+\stat[mvaindigo]{+46.9\,\%}{avg.\ success-rate gain over prior state of the art}\hfill
+\stat[mvaplum]{15 tasks}{4 benchmarks, simulation + real UR5 / Franka robots}\hfill
+\stat[mvamagenta]{0.1\,s}{inference with 10 DDIM steps (RTX 3080)}\hfill
+\stat[enst]{95\,\%}{real-world Push-T success (best baseline: 20\,\%)}
+
+\vspace{10mm}
+% ================================================================ ROW 1
+\begin{minipage}[t]{172mm}
+  \sect{1}{Why is imitation hard?}
+  \bodytype
+  Behaviour cloning learns \emph{observation $\to$ action} from human demos. Harder than plain regression because of:\gap
+  \itm{\textbf{Multimodality} --- several good actions (left \emph{or} right); MSE averages them into a bad one.}
+  \itm{\textbf{Temporal correlation} between actions.}
+  \itm{\textbf{Precision} in contact-rich tasks.}
+  \vspace{1.5mm}
+  Prior fixes --- Gaussian mixtures (LSTM-GMM), discretisation (BET), energy models (IBC) --- struggle with mode count, dimension or stability.
+\end{minipage}\hfill
+\begin{minipage}[t]{364mm}
+  \sect{2}{Three ways to represent a policy}
+  \card{364mm}{90mm}{\includegraphics[width=345mm]{figures/fig1.png}}
+  \figcaption{\textbf{Fig.\,1} (from the paper). (a) Explicit: predict $\hat a$ directly. (b) Implicit: minimise a learned energy $E(o,a)$ --- needs negative samples. (c) Diffusion: learn the gradient field $\nabla E$, follow it from noise for $K$ steps.}
+\end{minipage}
+
+\vspace{10mm}
+% ================================================================ ROW 2
+\begin{minipage}[t]{364mm}
+  \sect{3}{Closed-loop action-sequence denoising}
+  \card{364mm}{100mm}{\includegraphics[width=345mm]{figures/fig3.png}}
+  \figcaption{\textbf{Fig.\,2} (from the paper). The last $T_o$ observations condition the denoiser $\epsilon_\theta$; it outputs $T_p$ future actions, of which $T_a$ are executed before replanning. (b) 1D temporal CNN with FiLM conditioning. (c) Causal transformer with cross-attention.}
+\end{minipage}\hfill
+\begin{minipage}[t]{172mm}
+  \sect{4}{Key design choices}
+  \bodytype
+  \itm{\textbf{Receding horizon:} observe $T_o{=}2$, predict $T_p{=}16$, execute $T_a{=}8$, replan.}
+  \itm{\textbf{$p(A_t\,|\,O_t)$, not joint:} vision encoder runs once, not $K$ times.}
+  \itm{\textbf{ResNet-18} end-to-end, spatial softmax, GroupNorm.}
+  \itm{\textbf{Position} beats velocity control (unlike baselines).}
+  \itm{\textbf{DDIM:} 100 train / $\sim$10 inference steps.}
+  \itm{\textbf{CNN first;} transformer when actions change fast.}
+\end{minipage}
+
+\vspace{10mm}
+% ================================================================ ROW 3
+\begin{minipage}[t]{172mm}
+  \sect{5}{The maths}
+  \bodytype
+  \textbf{Train} --- noise a demo chunk at level $k$, predict the noise:\par\vspace{2mm}
+  \card{172mm}{20mm}{\fontsize{20}{26}\selectfont$\mathcal L=\bigl\|\epsilon^k-\epsilon_\theta(O_t,\,A_t^0+\epsilon^k,\,k)\bigr\|^2$}\gap
+  \textbf{Act} --- $K$ noisy gradient steps (Langevin):\par\vspace{2mm}
+  \card{172mm}{20mm}{\fontsize{20}{26}\selectfont$A^{k-1}=\alpha\bigl(A^k-\gamma\,\epsilon_\theta(O_t,A^k,k)+\mathcal N(0,\sigma^2 I)\bigr)$}\gap
+  \textbf{Stable} --- $\epsilon_\theta\approx-$score, and the normaliser $Z(o)$ vanishes:\par\vspace{2mm}
+  \card{172mm}{26mm}{\fontsize{19}{26}\selectfont$\nabla_a\log p(a|o)=-\nabla_a E(a,o)-\underbrace{\nabla_a\log Z(o)}_{=\,0}$}\gap
+  $\Rightarrow$ no negative sampling, unlike IBC.
+\end{minipage}\hfill
+\begin{minipage}[t]{196mm}
+  \sect{6}{Results}
+  {\fontsize{17.5}{24}\selectfont\color{ink}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular*}{196mm}{@{\extracolsep{\fill}}l r r >{\bfseries\color{mvamagenta}}r@{}}
+    \textbf{Success (image obs.)} & \textbf{LSTM-GMM} & \textbf{IBC} & \textbf{DP-CNN}\\\hline
+    Push-T & 0.69 & 0.75 & 0.91\\
+    Square (mh) & 0.64 & 0.00 & 0.98\\
+    Transport (mh) & 0.44 & 0.00 & 0.89\\
+    ToolHang & 0.68 & 0.00 & 0.95\\
+    Real Push-T & 0.20 & 0.00 & 0.95\\\hline
+  \end{tabular*}}
+  \figcaption{Best checkpoint, 3 seeds. Kitchen p4 (state): 0.44 (BET) $\to$ 0.99.}
+  \vspace{4mm}
+  \card{196mm}{62mm}{\includegraphics[width=182mm]{figures/fig4.png}}
+  \figcaption{\textbf{Fig.\,3.} DP learns both ways around the T and commits to one per rollout; BET jitters, LSTM-GMM\,/\,IBC collapse to one side.}
+\end{minipage}\hfill
+\begin{minipage}[t]{150mm}
+  \sect{7}{Ablations}
+  \bodytype
+  \itm{\textbf{Action horizon:} $T_a\approx8$ balances consistency vs reactivity.}
+  \itm{\textbf{Latency:} robust up to 4 steps of delay.}
+  \itm{\textbf{Encoders:} frozen pretrained ones hurt (0.40--0.70); fine-tuned CLIP ViT-B/16 reaches 0.98.}
+  \itm{\textbf{Limits:} slower than one-pass policies; pure imitation.}
+  \vspace{2mm}
+  {\color{mvaplum}\bfseries Take-away:} policy \emph{structure}, not only data, bottlenecks behaviour cloning.
+\end{minipage}
+
+\vspace{14mm}
+% ================================================================ BEYOND THE PAPER
+\newlength{\beyondh}\setlength{\beyondh}{128mm}%
+\begin{tikzpicture}
+  \draw[fill=beyondbg,draw=beyondline,line width=0.7mm,rounded corners=6mm] (0,0) rectangle (\linewidth,-\beyondh);
+\end{tikzpicture}\par\vspace{-\beyondh}\vspace{8mm}%
+\hspace*{8mm}\begin{minipage}[t][\dimexpr\beyondh-16mm\relax][t]{\dimexpr\linewidth-16mm\relax}
+  \sect{8}{Beyond the paper --- my own experiments}
+  \vspace{-1mm}
+  \subcard{A\enspace 2D toy: does DP really keep both modes?}{Bimodal demos (obstacle avoided left/right). Compare MSE, GMM and DP; plot $\epsilon_\theta$ as a vector field and mode coverage vs $K$.}\hfill
+  \subcard{B\enspace LQR sanity check (Sec.\,4.5)}{Demos from a linear feedback $a=-Ks$. Is the learned denoiser close to the closed form? Does it degrade with noise $w_t$?}\hfill
+  \subcard{C\enspace Speed vs quality on Push-T}{Sweep $K\in\{1,2,5,10,100\}$ (DDIM) and $T_a$; plot success vs latency. Bonus: flow matching instead of DDPM.}
+\end{minipage}\par\vspace{8mm}
+
+\vfill
+% ================================================================ FOOTER
+\vspace{6mm}
+{\color{beyondline}\rule{\linewidth}{0.5mm}}\par\vspace{3mm}
+{\fontsize{14}{19}\selectfont
+{\color{muted}Chi et al., \emph{Diffusion Policy: Visuomotor Policy Learning via Action Diffusion}, RSS 2023 / IJRR 2024. Figures 1--3 reproduced from the paper.}\hfill
+{\color{enst}\bfseries\href{https://diffusion-policy.cs.columbia.edu}{diffusion-policy.cs.columbia.edu}}}
+\end{minipage}
+\end{frame}
+\end{document}
