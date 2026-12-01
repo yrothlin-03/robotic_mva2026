@@ -77,7 +77,7 @@
   \par\vspace{2mm}{\color{muted}\fontsize{15.5}{21}\selectfont\raggedright #3\par}}
 
 % Small sub-title inside the "beyond" box: \sub{letter}{title}
-\newcommand{\sub}[2]{{\color{mvaplum}\bfseries\fontsize{21}{26}\selectfont #1\enspace #2}\par\vspace{2.5mm}}
+\newcommand{\sub}[2]{{\raggedright\hyphenpenalty=10000 \color{mvaplum}\bfseries\fontsize{21}{26}\selectfont #1\enspace #2\par}\vspace{2.5mm}}
 
 % Narrow key-number card for the "beyond" box: \keynum[colour]{number}{caption}
 \newcommand{\keynum}[3][mvaindigo]{%
@@ -133,15 +133,26 @@
 
 \vspace{8mm}
 % ================================================================ PAPER, ROW 2
-\begin{minipage}[t]{172mm}
-  \sect{3}{The maths}
+\begin{minipage}[t]{\dimexpr\linewidth-208mm\relax}
+  \sect{3}{The method}
   \bodytype
-  \textbf{Train} --- noise a demo chunk at level $k$, predict the noise:\par\vspace{1.5mm}
-  \card{172mm}{15mm}{\fontsize{20}{26}\selectfont$\mathcal L=\bigl\|\epsilon^k-\epsilon_\theta(O_t,\,A_t^0+\epsilon^k,\,k)\bigr\|^2$}\gap
-  \textbf{Act} --- $K$ noisy gradient steps (Langevin):\par\vspace{1.5mm}
-  \card{172mm}{15mm}{\fontsize{19}{26}\selectfont$A^{k-1}=\alpha\bigl(A^k-\gamma\,\epsilon_\theta(O_t,A^k,k)+\mathcal N(0,\sigma^2 I)\bigr)$}\gap
-  \textbf{Stable} --- $\epsilon_\theta\approx-$score, $Z(o)$ vanishes: no negative sampling.\par\vspace{1.5mm}
-  \card{172mm}{21mm}{\fontsize{19}{26}\selectfont$\nabla_a\log p(a|o)=-\nabla_a E(a,o)-\underbrace{\nabla_a\log Z(o)}_{=\,0}$}
+  \begin{minipage}[t]{152mm}\bodytype
+  \textbf{Train} --- noise a demo chunk, predict the noise:\par\vspace{1.5mm}
+  \card{152mm}{15mm}{\fontsize{19}{26}\selectfont$\mathcal L=\bigl\|\epsilon^k-\epsilon_\theta(O_t,\,A_t^0+\epsilon^k,\,k)\bigr\|^2$}\gap
+  \textbf{Act} --- from $A^K\!\sim\mathcal N(0,I)$, $K$ Langevin steps:\par\vspace{1.5mm}
+  \card{152mm}{15mm}{\fontsize{18}{26}\selectfont$A^{k-1}=\alpha\bigl(A^k-\gamma\,\epsilon_\theta(O_t,A^k,k)+\mathcal N(0,\sigma^2 I)\bigr)$}\gap
+  \textbf{Stable} --- $\epsilon_\theta\approx-$score, no negative samples:\par\vspace{1.5mm}
+  \card{152mm}{21mm}{\fontsize{18}{26}\selectfont$\nabla_a\log p(a|o)=-\nabla_a E(a,o)-\underbrace{\nabla_a\log Z(o)}_{=\,0}$}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\linewidth-162mm\relax}\bodytype
+  \itm{\textbf{Action chunks, receding horizon.} Observe $T_o{=}2$ frames, denoise $T_p{=}16$ actions, execute $T_a{=}8$, replan: smooth yet reactive.}
+  \itm{\textbf{Conditional, not joint.} Model $p(A_t\,|\,O_t)$: the ResNet-18 encoder runs \emph{once} per chunk, not $K$ times.}
+  \itm{\textbf{Denoiser.} 1D temporal CNN U-Net; observation features enter every block by FiLM.}
+  \itm{\textbf{Position control} beats velocity control (unlike the baselines).}
+  \itm{\textbf{Speed.} 100 train steps, DDIM $\sim$10 at inference ($\approx$\,0.1\,s).}
+  \vspace{1mm}
+  {\color{mvaplum}\bfseries Take-away:} policy \emph{structure}, not only data, bottlenecks behaviour cloning.
+  \end{minipage}
 \end{minipage}\hfill
 \begin{minipage}[t]{196mm}
   \sect{4}{Results}
@@ -158,54 +169,70 @@
   \vspace{3mm}
   \card{196mm}{52mm}{\includegraphics[width=165mm]{figures/fig4.png}}
   \figcaption{\textbf{Fig.\,2.} DP learns both ways around the T and commits to one per rollout; BET jitters, LSTM-GMM\,/\,IBC collapse to one side.}
-\end{minipage}\hfill
-\begin{minipage}[t]{158mm}
-  \sect{5}{Design \& ablations}
-  \bodytype
-  \itm{\textbf{Receding horizon:} observe $T_o{=}2$, predict $T_p{=}16$, execute $T_a{=}8$, replan.}
-  \itm{\textbf{$p(A_t\,|\,O_t)$, not joint:} encoder runs once, not $K$ times.}
-  \itm{\textbf{Position} beats velocity control (unlike baselines).}
-  \itm{\textbf{DDIM:} 100 train / $\sim$10 inference steps (0.1\,s).}
-  \itm{\textbf{Limits:} slower than one-pass policies; pure imitation.}
-  {\color{mvaplum}\bfseries Take-away:} policy \emph{structure}, not only data, bottlenecks behaviour cloning.
 \end{minipage}
 
 \vspace{10mm}
 % ================================================================ BEYOND THE PAPER
 \newlength{\beyondh}\setlength{\beyondh}{404mm}%
-\newlength{\colL}\setlength{\colL}{226mm}%
-\newlength{\colT}\setlength{\colT}{196mm}%
+\newlength{\colL}\setlength{\colL}{308mm}%
+\newlength{\colT}\setlength{\colT}{206mm}%
 \newlength{\colK}\setlength{\colK}{84mm}%
 \begin{tikzpicture}
   \draw[fill=beyondbg,draw=beyondline,line width=0.7mm,rounded corners=6mm] (0,0) rectangle (\linewidth,-\beyondh);
 \end{tikzpicture}\par\vspace{-\beyondh}\vspace{7mm}%
 \hspace*{8mm}\begin{minipage}[t][\dimexpr\beyondh-14mm\relax][t]{\dimexpr\linewidth-16mm\relax}
-  \sect{6}{Beyond the paper: constraining a frozen policy at inference}
+  \sect{6}{Beyond the paper}
   \vspace{-1.5mm}
-  {\bodytype Can we forbid a zone to a \emph{trained} Push-T policy, with no retraining and no new demos? \textbf{The plan is not the trajectory:} the agent follows the commanded positions through a PD controller, so we constrain the \emph{executed} path, then keep the plan with the best consequences.\par}
-  \vspace{5mm}
   \begin{minipage}[t]{\colL}\vspace{0pt}
-    \ourfig{\colL}{figures/poster_1_inference.png}{\textbf{A\enspace Pipeline.} Grey: original policy, unchanged. Guidance on the denoising was tested and dropped.}
-    \vspace{3mm}
-    \ourfig{\colL}{figures/poster_4_mechanisms.png}{\textbf{B\enspace Mechanisms.} The PD lag ($\sim$13\,px) cuts into the zone even when every command is outside.}
-    \vspace{3mm}
-    \ourfig{\colL}{figures/poster_2_results.png}{\textbf{C\enspace Results.} Selection cannot create a manoeuvre the policy never proposes (dead end, tight frames).}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{\colT}\vspace{0pt}
-    \ourfig{\colT}{figures/poster_3_trajectories.png}{\textbf{D\enspace Same start.} Left: policy alone. Right: final method.}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{\colK}\vspace{0pt}
-    \keynum[mvaindigo]{0\,/\,855}{violations once the executed PD path is projected}
-    \keynum[mvaplum]{12\,$\to$\,73\,\%}{disk: success without violation, policy alone $\to$ final method}
-    \keynum[mvamagenta]{73 vs 67\,\%}{disk: final method vs the \emph{unconstrained} policy alone (90\,\% with the same selection)}
-    \keynum[enst]{12\,s}{CPU to train the block model on the 206 demos}
-    \vspace{3mm}
-    {\color{mvaplum}\bfseries\fontsize{21}{26}\selectfont Take-aways}\par\vspace{3mm}
+    \sub{6.1}{Constraining a frozen policy at inference}
     {\color{ink}\fontsize{16.5}{23}\selectfont\raggedright
-    \itm{Constrain the \emph{executed} path, not the plan.}
-    \itm{Once it is projected, guidance on the denoising adds nothing.}
-    \itm{Judge plans by their consequences to recover success.}
-    \itm{Infeasible constraints stay hard: selection only picks among what the policy proposes.}}
+    \textbf{Goal.} Forbid a zone $Z$ to a \emph{trained} Push-T Diffusion Policy --- no retraining, no new demos.\par\vspace{1.5mm}
+    \textbf{The plan is not the trajectory.} The policy outputs $A\in\mathbb{R}^{16\times2}$ target positions; the agent tracks them through a PD controller and lags behind ($\sim$13\,px), so it can enter $Z$ even when every command is outside (B). The PD dynamics are linear, so the \emph{executed} path is an affine function of the plan:\par\vspace{1mm}
+    {\centering $P(A)=M\,A+m_p\,p_0+m_v\,v_0$\qquad($p_0,v_0$: current agent position and velocity)\par}\vspace{2mm}
+    \itm{\textbf{\textcircled{\scriptsize 1}\,Projection.} Each of the $K$ denoised plans is moved as little as possible so that its executed path clears the zone (with a 15\,px agent margin): $A'=\arg\min_{A'}\|A'-A\|^2$ s.t. $P(A')\cap Z=\varnothing$, solved by Gauss--Newton. Exact PD model $\Rightarrow$ \textbf{0 violations}.}
+    \itm{\textbf{\textcircled{\scriptsize 2}\,Candidates.} $\mathcal C$ = the $K$ projected plans $+\le8$ geometric detours (shortest paths around $Z$ in a visibility graph, towards points around the block).}
+    \itm{\textbf{\textcircled{\scriptsize 3}\,Look-ahead.} Each candidate is rolled out $(M{+}1)\times8$ steps: agent by the exact PD model, block pose $\hat b$ by an MLP trained on the 206 demos (12\,s on CPU).}
+    \itm{\textbf{\textcircled{\scriptsize 4}\,Selection.} $A^\star=\arg\max_{A'\in\mathcal C}\ \mathrm{cov}(\hat b)-10\,\mathrm{viol}(A')-0.1\,\mathrm{dist}(A')$; execute its first 8 commands, then replan.}
+    \vspace{1mm}
+    {\color{mvaplum}\bfseries Findings.} 0\,/\,855 violations once the executed path is projected; guidance on the denoising then adds nothing. On the disk, success without violation rises from 12\,\% (policy alone) to 73\,\% --- above the \emph{unconstrained} policy (67\,\%). Selection only picks among what the policy proposes: infeasible manoeuvres (dead end, tight frames) stay hard.\par}
+    \vspace{5mm}
+    \begin{minipage}[t]{154mm}\vspace{0pt}
+      \ourfig{154mm}{figures/poster_1_inference.png}{\textbf{A\enspace Pipeline.} Grey: original policy, unchanged. Guidance on the denoising was tested and dropped.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{148mm}\vspace{0pt}
+      \ourfig{148mm}{figures/poster_4_mechanisms.png}{\textbf{B\enspace Mechanisms.} The PD lag ($\sim$13\,px) cuts into the zone even when every command is outside.}
+    \end{minipage}\par\vspace{4mm}
+    \begin{minipage}[t]{154mm}\vspace{0pt}
+      \ourfig{154mm}{figures/poster_3_trajectories.png}{\textbf{C\enspace Same start.} Left: policy alone. Right: final method.}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{148mm}\vspace{0pt}
+      \ourfig{148mm}{figures/poster_2_results.png}{\textbf{D\enspace Results.} Selection cannot create a manoeuvre the policy never proposes.}
+    \end{minipage}
+  \end{minipage}\hfill
+  {\color{beyondline}\vrule width 0.5mm height 0pt depth \dimexpr\beyondh-40mm\relax}\hfill
+  \begin{minipage}[t]{\colT}\vspace{0pt}
+    \sub{6.2}{Improved Mean Flows for faster Inference}
+    {\color{ink}\fontsize{16.5}{23}\selectfont\raggedright
+    The paper names its own limit: \emph{slower than one-pass policies}. DDPM needs $K{=}100$ network evaluations (NFE) per action chunk, $\sim$10 with DDIM. Can a \emph{single} evaluation keep the score? Same backbone (CNN U-Net, image obs.), three generative objectives:\par}
+    \vspace{3mm}
+    {\color{ink}\fontsize{14.5}{20}\selectfont\renewcommand{\arraystretch}{1.3}\centering
+    \begin{tabular}{@{}>{\centering\arraybackslash}p{64mm}>{\centering\arraybackslash}p{64mm}>{\centering\arraybackslash}p{64mm}@{}}
+      {\color{mvaplum}\bfseries\fontsize{17}{21}\selectfont DDPM\,/\,DDIM} & {\color{mvaplum}\bfseries\fontsize{17}{21}\selectfont Flow Matching} & {\color{mvaplum}\bfseries\fontsize{17}{21}\selectfont Improved MeanFlow}\\[1mm]
+      $z_k=\sqrt{\bar\alpha_k}\,x+\sqrt{1-\bar\alpha_k}\,\epsilon$ & $z_t=(1-t)\,x+t\,\epsilon$ & $u(z_t,r,t)=\frac{1}{t-r}\!\int_r^t\! v\,d\tau$\\
+      $\bigl\|\epsilon-\epsilon_\theta(z_k,k)\bigr\|^2$ & $\bigl\|v_\theta(z_t,t)-(\epsilon-x)\bigr\|^2$ & $u=v-(t-r)\,\frac{d}{dt}u$\\
+      $K$ denoising steps (DDIM: fewer, deterministic) & Euler: $z\leftarrow z-\Delta t\,v_\theta(z,t)$ & \textbf{1 step:} $x=\epsilon-u_\theta(\epsilon,0,1)$\\
+    \end{tabular}\par}
+    \vspace{3mm}
+    {\color{ink}\fontsize{16.5}{23}\selectfont\raggedright
+    $x$: action chunk, $\epsilon$: noise. With one Euler step, FM returns $\mathbb{E}[x\,|\,o]$ --- the mean action. IMF learns the \emph{average} velocity over $[r,t]$, so one jump follows the whole ODE.\par}
+    \vspace{4mm}
+    {\centering\begin{minipage}[t]{138mm}\vspace{0pt}
+      \ourfig{138mm}{figures/score_vs_steps.png}{\textbf{E\enspace Score vs steps.} At 1 NFE: DDIM $\approx$\,0.10, FM $\approx$\,0.76, IMF $\approx$\,0.81 vs DDPM-100 $\approx$\,0.80.}
+    \end{minipage}\par}
+    \vspace{3mm}
+    {\centering\begin{minipage}[t]{188mm}\vspace{0pt}
+      \ourfig{188mm}{figures/trajectories.png}{\textbf{F\enspace Same starts.} DDIM-1 is noise; FM and IMF stay coherent in 1 step.}
+    \end{minipage}\par}
   \end{minipage}
 \end{minipage}\par\vspace{7mm}
 
