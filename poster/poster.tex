@@ -119,16 +119,16 @@
   \sect{1}{Why is imitation hard?}
   \bodytype
   Behaviour cloning learns \emph{observation $\to$ action} from human demos. Harder than plain regression because of:\gap
-  \itm{\textbf{Multimodality} --- several good actions (left \emph{or} right); MSE averages them into a bad one.}
+  \itm{\textbf{Multimodality}: several good actions (left \emph{or} right); MSE averages them into a bad one.}
   \itm{\textbf{Temporal correlation} between actions.}
   \itm{\textbf{Precision} in contact-rich tasks.}
   \vspace{1mm}
-  Prior fixes --- Gaussian mixtures (LSTM-GMM), discretisation (BET), energy models (IBC) --- struggle with mode count, dimension or stability.
+  Prior fixes: Gaussian mixtures (LSTM-GMM), discretisation (BET), energy models (IBC) => struggle with mode count, dimension or stability.
 \end{minipage}\hfill
 \begin{minipage}[t]{336mm}
   \sect{2}{Three ways to represent a policy}
   \card{336mm}{75mm}{\includegraphics[width=318mm]{figures/fig1.png}}
-  \figcaption{\textbf{Fig.\,1} (from the paper). (a) Explicit: predict $\hat a$ directly. (b) Implicit: minimise a learned energy $E(o,a)$ --- needs negative samples. (c) Diffusion: learn the gradient field $\nabla E$, follow it from noise for $K$ steps.}
+  \figcaption{\textbf{Fig.\,1} (from the paper). (a) Explicit: predict $\hat a$ directly. (b) Implicit: minimise a learned energy $E(o,a)$: needs negative samples. (c) Diffusion: learn the gradient field $\nabla E$, follow it from noise for $K$ steps.}
 \end{minipage}
 
 \vspace{8mm}
@@ -137,11 +137,11 @@
   \sect{3}{The method}
   \bodytype
   \begin{minipage}[t]{152mm}\bodytype
-  \textbf{Train} --- noise a demo chunk, predict the noise:\par\vspace{1.5mm}
+  \textbf{Train}: noise a demo chunk, predict the noise:\par\vspace{1.5mm}
   \card{152mm}{15mm}{\fontsize{19}{26}\selectfont$\mathcal L=\bigl\|\epsilon^k-\epsilon_\theta(O_t,\,A_t^0+\epsilon^k,\,k)\bigr\|^2$}\gap
-  \textbf{Act} --- from $A^K\!\sim\mathcal N(0,I)$, $K$ Langevin steps:\par\vspace{1.5mm}
+  \textbf{Act}: from $A^K\!\sim\mathcal N(0,I)$, $K$ Langevin steps:\par\vspace{1.5mm}
   \card{152mm}{15mm}{\fontsize{18}{26}\selectfont$A^{k-1}=\alpha\bigl(A^k-\gamma\,\epsilon_\theta(O_t,A^k,k)+\mathcal N(0,\sigma^2 I)\bigr)$}\gap
-  \textbf{Stable} --- $\epsilon_\theta\approx-$score, no negative samples:\par\vspace{1.5mm}
+  \textbf{Stable}: $\epsilon_\theta\approx-$score, no negative samples:\par\vspace{1.5mm}
   \card{152mm}{21mm}{\fontsize{18}{26}\selectfont$\nabla_a\log p(a|o)=-\nabla_a E(a,o)-\underbrace{\nabla_a\log Z(o)}_{=\,0}$}
   \end{minipage}\hfill
   \begin{minipage}[t]{\dimexpr\linewidth-162mm\relax}\bodytype
@@ -186,7 +186,7 @@
   \begin{minipage}[t]{\colL}\vspace{0pt}
     \sub{6.1}{Constraining a frozen policy at inference}
     {\color{ink}\fontsize{16.5}{23}\selectfont\raggedright
-    \textbf{Goal.} Forbid a zone $Z$ to a \emph{trained} Push-T Diffusion Policy --- no retraining, no new demos.\par\vspace{1.5mm}
+    \textbf{Goal.} Forbid a zone $Z$ to a \emph{trained} Push-T Diffusion Policy: no retraining, no new demos.\par\vspace{1.5mm}
     \textbf{The plan is not the trajectory.} The policy outputs $A\in\mathbb{R}^{16\times2}$ target positions; the agent tracks them through a PD controller and lags behind ($\sim$13\,px), so it can enter $Z$ even when every command is outside (B). The PD dynamics are linear, so the \emph{executed} path is an affine function of the plan:\par\vspace{1mm}
     {\centering $P(A)=M\,A+m_p\,p_0+m_v\,v_0$\qquad($p_0,v_0$: current agent position and velocity)\par}\vspace{2mm}
     \itm{\textbf{\textcircled{\scriptsize 1}\,Projection.} Each of the $K$ denoised plans is moved as little as possible so that its executed path clears the zone (with a 15\,px agent margin): $A'=\arg\min_{A'}\|A'-A\|^2$ s.t. $P(A')\cap Z=\varnothing$, solved by Gauss--Newton. Exact PD model $\Rightarrow$ \textbf{0 violations}.}
@@ -194,7 +194,7 @@
     \itm{\textbf{\textcircled{\scriptsize 3}\,Look-ahead.} Each candidate is rolled out $(M{+}1)\times8$ steps: agent by the exact PD model, block pose $\hat b$ by an MLP trained on the 206 demos (12\,s on CPU).}
     \itm{\textbf{\textcircled{\scriptsize 4}\,Selection.} $A^\star=\arg\max_{A'\in\mathcal C}\ \mathrm{cov}(\hat b)-10\,\mathrm{viol}(A')-0.1\,\mathrm{dist}(A')$; execute its first 8 commands, then replan.}
     \vspace{1mm}
-    {\color{mvaplum}\bfseries Findings.} 0\,/\,855 violations once the executed path is projected; guidance on the denoising then adds nothing. On the disk, success without violation rises from 12\,\% (policy alone) to 73\,\% --- above the \emph{unconstrained} policy (67\,\%). Selection only picks among what the policy proposes: infeasible manoeuvres (dead end, tight frames) stay hard.\par}
+    {\color{mvaplum}\bfseries Findings.} 0\,/\,855 violations once the executed path is projected; guidance on the denoising then adds nothing. On the disk, success without violation rises from 12\,\% (policy alone) to 73\,\%: above the \emph{unconstrained} policy (67\,\%). Selection only picks among what the policy proposes: infeasible manoeuvres (dead end, tight frames) stay hard.\par}
     \vspace{5mm}
     \begin{minipage}[t]{154mm}\vspace{0pt}
       \ourfig{154mm}{figures/poster_1_inference.png}{\textbf{A\enspace Pipeline.} Grey: original policy, unchanged. Guidance on the denoising was tested and dropped.}
@@ -224,7 +224,7 @@
     \end{tabular}\par}
     \vspace{3mm}
     {\color{ink}\fontsize{16.5}{23}\selectfont\raggedright
-    $x$: action chunk, $\epsilon$: noise. With one Euler step, FM returns $\mathbb{E}[x\,|\,o]$ --- the mean action. IMF learns the \emph{average} velocity over $[r,t]$, so one jump follows the whole ODE.\par}
+    $x$: action chunk, $\epsilon$: noise. With one Euler step, FM returns $\mathbb{E}[x\,|\,o]$: the mean action. IMF learns the \emph{average} velocity over $[r,t]$, so one jump follows the whole ODE.\par}
     \vspace{4mm}
     {\centering\begin{minipage}[t]{138mm}\vspace{0pt}
       \ourfig{138mm}{figures/score_vs_steps.png}{\textbf{E\enspace Score vs steps.} At 1 NFE: DDIM $\approx$\,0.10, FM $\approx$\,0.76, IMF $\approx$\,0.81 vs DDPM-100 $\approx$\,0.80.}
